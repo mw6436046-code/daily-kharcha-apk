@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Daily Kharcha - Single File</title>
+<title>Daily Kharcha</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a5b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#f1f5f9;color:#0f172a}
 header{background:#0b2a5b;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
@@ -114,5 +114,5 @@ function nextDay(){let d=new Date(state.date);d.setDate(d.getDate()+1);state.dat
 function exportJSON(){let b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='daily-kharcha-backup.json';a.click()}
 function exportCSV(){let rows=[['Date','Type','Detail','Method','Amount']];state.expenses.forEach(e=>rows.push([e.date,'Expense',e.item,e.method,e.amount]));state.receipts.forEach(e=>rows.push([e.date,'Received',e.from,e.method,e.amount]));let csv=rows.map(r=>r.join(',')).join('\n');let b=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='daily-kharcha.csv';a.click()}
 function restore(inp){let f=inp.files[0];let r=new FileReader();r.onload=()=>{state=JSON.parse(r.result);save()};r.readAsText(f)}
-navRender();render();window.addEventListener('online',render);window.addEventListener('offline',render);
+navRender();render();if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}window.addEventListener('online',render);window.addEventListener('offline',render);
 </script></body></html>
