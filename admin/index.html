@@ -1,1 +1,113 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login - Daily Kharcha</title><script>location.replace('./index.html#admin');</script></head><body style="font-family:sans-serif;text-align:center;padding:40px"><h2>Admin Login khul raha hai...</h2><p>Agar na khule to <a href="./index.html#admin">yahan dabao</a></p></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Kharcha</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b2a5b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:#f1f5f9;color:#0f172a}
+header{background:#0b2a5b;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header b{font-size:20px}header span{font-size:12px;opacity:.85}
+nav{display:flex;gap:5px;flex-wrap:wrap;background:#fff;padding:8px;border-bottom:1px solid #e2e8f0;position:sticky;top:56px;z-index:9}
+nav button{white-space:nowrap;border:1px solid #e2e8f0;background:#f8fafc;padding:7px 9px;border-radius:999px;cursor:pointer;font-weight:600;font-size:12px;flex:1 1 auto}
+nav button.active{background:#0b2a5b;color:#fff}
+main{max-width:1100px;margin:auto;padding:14px;padding-bottom:90px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(0,0,0,.06);border:1px solid #eef2f7}
+.card small{color:#64748b}.card h2{margin:6px 0 0;font-size:24px}
+.green{color:#16a34a}.red{color:#dc2626}.orange{color:#ea580c}
+.recon{border-left:6px solid #16a34a}.recon.short{border-left-color:#dc2626}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:650px){.row{grid-template-columns:1fr}}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-top:6px;font-size:15px;background:#fff}
+label{font-size:13px;font-weight:600;color:#334155}button{cursor:pointer}
+.btn{background:#0b2a5b;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-weight:700;width:100%}
+.btn2{background:#16a34a;color:#fff;border:0;padding:10px;border-radius:10px;font-weight:700}
+.btn3{background:#f1f5f9;border:1px solid #e2e8f0;padding:10px;border-radius:10px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 7px;border-bottom:1px solid #eef2f7;text-align:left}
+.denom{display:grid;grid-template-columns:1fr 110px 120px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9}
+.badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;display:inline-block}
+.hidden{display:none}.flex{display:flex;gap:8px}.mt{margin-top:12px}.pill{background:#eef2ff;padding:6px 10px;border-radius:999px;font-size:12px}
+.topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+</style></head>
+<body>
+<header><div><b>💰 Daily Kharcha</b><br><span>Professional Cash • Expense • Reconciliation</span></div><div style="text-align:right"><span id="net">🟢 Online</span><br><span id="todayLbl"></span></div></header>
+<nav id="nav"></nav>
+<div style="display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:56px;z-index:8"><button class="btn3" style="flex:1" onclick="doUndo()">↩ Undo — Ghalti Wapas Lo</button><button class="btn3" style="flex:1" onclick="doRedo()">↪ Redo — Dobara Lao</button></div><main>
+<section id="p-Dashboard"></section>
+<section id="p-Opening" class="hidden"></section>
+<section id="p-Expenses" class="hidden"></section>
+<section id="p-Received" class="hidden"></section>
+<section id="p-Counter" class="hidden"></section>
+<section id="p-Closing" class="hidden"></section>
+<section id="p-Transactions" class="hidden"></section>
+<section id="p-Reports" class="hidden"></section>
+<section id="p-Categories" class="hidden"></section><section id="p-Udhaar" class="hidden"></section>
+<section id="p-Settings" class="hidden"></section><section id="p-Admin" class="hidden"></section><section id="p-Feedback" class="hidden"></section>
+</main><div id="adminOverlay" style="position:fixed;inset:0;background:#111827;z-index:10000;display:none;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:16px;padding:20px;max-width:400px;width:100%"><h2 style="margin:0">🛡️ Admin Login</h2><p style="color:#64748b;font-size:13px">Sirf Admin yahan se login karega. Customer yahan login na kare.</p><label>Admin Username</label><input id="adminUser" placeholder="admin" value="admin"><label>Admin Password</label><input id="adminPass" type="password" placeholder="admin password"><button class="btn" style="width:100%;margin-top:12px" onclick="doAdminLogin()">Admin Login</button><p style="font-size:12px;color:#64748b">Admin ka link: apne app link ke end me <b>#admin</b> lagao — jaise <b>.../daily-kharcha-apk/#admin</b> ya <b>.../?admin</b></p><button class="btn3" style="width:100%;margin-top:6px" onclick="hideAdminLogin();showLogin()">Customer Login pe jao</button></div></div><div id="loginOverlay" style="position:fixed;inset:0;background:#0b2a5b;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:16px;padding:20px;max-width:400px;width:100%"><h2 style="margin:0">💰 Daily Kharcha</h2><p style="color:#64748b;font-size:13px">Ek baar login karo — phir har baar login nahi mangega, jab tak khud Logout na karo. Har customer ka data alag rahega. Admin login: <b>admin / admin123</b> — pehle login ke baad password badal lena.</p><label>Username</label><input id="loginUser" placeholder="apna naam"><label>Password</label><input id="loginPass" type="password" placeholder="password"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1" onclick="doLogin()">Login</button><button class="btn2" style="flex:1" onclick="doSignup()">Signup — Naya Account</button></div><p style="font-size:12px;color:#64748b">Signup karte hi tumhara alag account ban jayega. Tumhara data sirf tumko dikhega, admin ko sab dikhega.</p></div></div>
+<script>
+const DENOMS=[5000,1000,500,100,75,50,20,10,5,2,1];
+const CATS=["Food","Grocery","Petrol","Transport","Electricity","Water","Internet","Shopping","Medical","Salary","Business","Other"];
+let state=JSON.parse(localStorage.getItem('dk_v1')||'null')||{date:new Date().toISOString().slice(0,10),opening:50000,expenses:[],receipts:[],denomOpening:{},denomClosing:{},closed:false,closingNote:'',cats:[...CATS],paymentMethods:['Cash','Bank','Other','JazzCash','EasyPaisa'],walletOpening:{Cash:50000,Bank:0,Other:0,JazzCash:0,EasyPaisa:0},udhaar:[],audit:[],settings:{appName:'Daily Kharcha',dark:false}};
+var undoStack=[]; var redoStack=[]; var suppressHist=false;
+function pushHist(){if(suppressHist)return; try{undoStack.push(JSON.parse(JSON.stringify(state))); if(undoStack.length>50) undoStack.shift(); redoStack=[]; try{localStorage.setItem('dk_undo', JSON.stringify(undoStack.slice(-20))); localStorage.setItem('dk_redo', JSON.stringify(redoStack));}catch(e){}}catch(e){}}
+function doUndo(){if(undoStack.length<2)return alert('Undo ke liye kuch nahi'); redoStack.push(JSON.parse(JSON.stringify(state))); undoStack.pop(); var prev=undoStack[undoStack.length-1]; suppressHist=true; state=JSON.parse(JSON.stringify(prev)); save(); suppressHist=false; alert('Undo ho gaya')}
+function doRedo(){if(!redoStack.length)return alert('Redo ke liye kuch nahi'); undoStack.push(JSON.parse(JSON.stringify(state))); var nxt=redoStack.pop(); suppressHist=true; state=JSON.parse(JSON.stringify(nxt)); save(); suppressHist=false; alert('Redo ho gaya')}
+if(!state.walletOpening) state.walletOpening={Cash:state.opening||0,Bank:0,Other:0,JazzCash:0,EasyPaisa:0}; if(!state.udhaar) state.udhaar=[]; if(!state.paymentMethods) state.paymentMethods=['Cash','Bank','Other','JazzCash','EasyPaisa'];
+function payOpts(sel){return (state.paymentMethods||['Cash']).map(function(m){return '<option '+(sel===m?'selected':'')+'>'+m+'</option>'}).join('')}
+function addPay(){var v=document.getElementById('newPay').value.trim();if(!v)return alert('Method likho');if(state.paymentMethods.indexOf(v)!==-1)return alert('Pehle se hai');state.paymentMethods.push(v);save();alert('Added: '+v)}
+function delPay(i){if(state.paymentMethods[i]==='Cash')return alert('Cash delete nahi ho sakta');state.paymentMethods.splice(i,1);save()}
+function saveNoRender(){pushHist(); try{localStorage.setItem('dk_v1',JSON.stringify(state));}catch(e){}}
+function updateDenom(el,key,d){state[key][d]=+el.value||0; saveNoRender(); var b=el.parentElement.querySelector('b'); if(b) b.textContent=fmt(d*(+el.value||0));}
+function save(){pushHist(); if(currentUser){var u=getUsers(); if(u[currentUser]){u[currentUser].data=JSON.parse(JSON.stringify(state)); saveUsers(u);}} localStorage.setItem('dk_v1',JSON.stringify(state));render();}
+function walletBal(m){var op=(state.walletOpening&&state.walletOpening[m])||0;var rec=state.receipts.filter(function(e){return e.method===m}).reduce(function(a,e){return a+ +e.amount},0);var exp=state.expenses.filter(function(e){return e.method===m}).reduce(function(a,e){return a+ +e.amount},0);return op+rec-exp}
+function totalMoney(){return (state.paymentMethods||['Cash']).reduce(function(a,m){return a+walletBal(m)},0)}
+function udhaarDena(){return state.udhaar.filter(function(u){return u.type==='Dena'}).reduce(function(a,u){return a+ +u.amount},0)}
+function udhaarLena(){return state.udhaar.filter(function(u){return u.type==='Lena'}).reduce(function(a,u){return a+ +u.amount},0)}
+function addUdhaar(){var nm=document.getElementById('uName').value;var am=+document.getElementById('uAmt').value;if(!nm||!am)return alert('Naam aur Amount likho');state.udhaar.push({id:uid(),date:state.date,name:nm,type:document.getElementById('uType').value,amount:am,method:document.getElementById('uPay').value,note:document.getElementById('uNote').value||''});save();alert('Udhaar saved')}
+function delUdhaar(id){if(!confirm('Delete?'))return;state.udhaar=state.udhaar.filter(function(u){return u.id!==id});save()}
+function fmt(n){return 'Rs. '+Number(n||0).toLocaleString('en-PK')}
+function todayExpenses(){return state.expenses.filter(e=>e.date===state.date)}
+function todayReceipts(){return state.receipts.filter(e=>e.date===state.date)}
+function cashExp(){return todayExpenses().filter(e=>e.method==='Cash').reduce((a,e)=>a+ +e.amount,0)}
+function cashRec(){return todayReceipts().filter(e=>e.method==='Cash').reduce((a,e)=>a+ +e.amount,0)}
+function expected(){return state.opening+cashRec()-cashExp()}
+function denomTotal(obj){return DENOMS.reduce((a,d)=>a+d*(+obj[d]||0),0)}
+function actual(){return denomTotal(state.denomClosing)}
+function diff(){return actual()-expected()}
+function uid(){return 'DK-'+Date.now().toString(36)+'-'+Math.floor(Math.random()*999)}
+const TABS=['Dashboard','Opening','Expenses','Received','Counter','Closing','Transactions','Reports','Categories','Udhaar','Feedback','Admin','Settings'];
+let cur='Dashboard';
+
+var currentUser=null;
+function getUsers(){try{return JSON.parse(localStorage.getItem('dk_users')||'{}')}catch(e){return{}}}
+function saveUsers(u){localStorage.setItem('dk_users',JSON.stringify(u))}
+function getGlobal(){try{return JSON.parse(localStorage.getItem('dk_global')||'null')||{theme:'#0b2a5b',tabsVisible:{},feedback:[]}}catch(e){return{theme:'#0b2a5b',tabsVisible:{},feedback:[]}}}
+function saveGlobal(g){localStorage.setItem('dk_global',JSON.stringify(g)); applyTheme()}
+function applyTheme(){var g=getGlobal(); var h=document.querySelector('header'); if(h) h.style.background=g.theme||'#0b2a5b'; var btns=document.querySelectorAll('.btn'); btns.forEach(function(b){b.style.background=g.theme||'#0b2a5b'});}
+
+function isAdminUrl(){try{var h=location.hash||''; var s=location.search||''; var pa=location.pathname||''; return h.indexOf('admin')>-1 || s.indexOf('admin')>-1 || pa.indexOf('/admin')>-1;}catch(e){return false;}}
+function doAdminLogin(){var name=document.getElementById('adminUser').value.trim(); var pw=document.getElementById('adminPass').value; if(!name||!pw) return alert('Admin Username aur Password likho'); var u=getUsers(); if(!u[name]||u[name].role!=='admin') return alert('Ye admin account nahi hai'); if(u[name].pass!==pw) return alert('Password ghalat hai'); currentUser=name; localStorage.setItem('dk_session',name); hideLogin(); hideAdminLogin(); navRender(); render(); applyTheme(); alert('Welcome Admin');}
+function hideAdminLogin(){var el=document.getElementById('adminOverlay'); if(el) el.style.display='none';}
+function showAdminLogin(){var el=document.getElementById('adminOverlay'); if(el) el.style.display='flex'; var l=document.getElementById('loginOverlay'); if(l) l.style.display='none';}
+
+function ensureAdmin(){var u=getUsers(); if(!u['admin']){u['admin']={pass:'admin123',role:'admin',data:null}; saveUsers(u);}}
+function doLogin(){var name=document.getElementById('loginUser').value.trim(); var pw=document.getElementById('loginPass').value; if(!name||!pw) return alert('Username aur Password likho'); var u=getUsers(); if(!u[name]) return alert('Account nahi hai - pehle Signup karo'); if(u[name].pass!==pw) return alert('Password ghalat hai'); currentUser=name; if(u[name].data){state=u[name].data;} localStorage.setItem('dk_session',name); hideLogin(); navRender(); render(); applyTheme(); alert('Welcome '+name)}
+function doSignup(){var name=document.getElementById('loginUser').value.trim(); var pw=document.getElementById('loginPass').value; if(!name||!pw) return alert('Username aur Password likho'); var u=getUsers(); if(u[name]) return alert('Ye naam pehle se hai - Login karo'); u[name]={pass:pw,role:'customer',data:JSON.parse(JSON.stringify(state))}; saveUsers(u); currentUser=name; localStorage.setItem('dk_session',name); hideLogin(); navRender(); render(); applyTheme(); alert('Account ban gaya - ab dobara login nahi mangega, jab tak khud Logout na karo')}
+function doLogout(){if(currentUser){var u=getUsers(); if(u[currentUser]){u[currentUser].data=JSON.parse(JSON.stringify(state)); saveUsers(u);} } currentUser=null; localStorage.removeItem('dk_session'); if(isAdminUrl()){showAdminLogin();} else {showLogin();}}
+function hideLogin(){var el=document.getElementById('loginOverlay'); if(el) el.style.display='none';}
+function showLogin(){var el=document.getElementById('loginOverlay'); if(el) el.style.display='flex';}
+function sendFeedback(){var txt=document.getElementById('fbText').value.trim(); if(!txt) return alert('Kya update chahiye, likho'); var g=getGlobal(); g.feedback=g.feedback||[]; g.feedback.push({user:currentUser||'guest',text:txt,time:new Date().toLocaleString()}); saveGlobal(g); document.getElementById('fbText').value=''; alert('Admin ko bhej diya - shukriya'); render();}
+function toggleTab(tab){var g=getGlobal(); g.tabsVisible=g.tabsVisible||{}; g.tabsVisible[tab]=!g.tabsVisible[tab]; if(g.tabsVisible[tab]===true) delete g.tabsVisible[tab]; saveGlobal(g); navRender(); render();}
+function setTheme(c){var g=getGlobal(); g.theme=c; saveGlobal(g);}
+function adminDeleteUser(name){if(name==='admin') return alert('Admin delete nahi ho sakta'); if(!confirm(name+' ka account + data delete?')) return; var u=getUsers(); delete u[name]; saveUsers(u); render(); alert('Deleted')}
+function adminResetPass(name){var np=prompt('Naya password '+name+' ke liye'); if(!np) return; var u=getUsers(); u[name].pass=np; saveUsers(u); alert('Password badal diya');}
+
+function navRender(){var g=getGlobal(); var isAdmin=currentUser&&getUsers()[currentUser]&&getUsers()[currentUser].role==='admin'; var visible=TABS.filter(function(tb){if(tb==='Admin'&&!isAdmin) return false; if(g.tabsVisible&&g.tabsVisible[tb]===false) return false; return true;}); document.getElementById('nav').innerHTML=visible.map(t=>`<button class="${t===cur?'active':''}" onclick="go('${t}')">${t}</button>`).join('')}
+function go(t){cur=t;navRender();TABS.forEach(x=>document.getElementById('p-'+x).classList.toggle('hidden',x!==t));render();}
+function render(){
+ var _ae=document.activeElement; var _aeId=_ae?_ae.id:null; var _aeSel=null; try{_aeSel=_ae?[_ae.selectionStart,_ae.selectionEnd]:null;}catch(e){}
+ document.getElementById('todayLbl').textContent=state.date+' • '+ (state.closed?'🔒 Finalized':'🟢 Open');
+ document.getElementById('net').textContent=navigator.onLine?'🟢 Online • Synced':'🟠 Offline • Saved Locally';
+ let d=diff(), status=d===0?'CASH BALANCED':d<0?'CASH SHORTAGE':'EXTRA CASH', col=d===0?'green':d<0?'red':'green';
+ // Dashboard
+ document.getElementById('p-Dashboard').innerHTML=`<div class="topbar"><h2>Dashboard — ${state.date}</h2><div class="flex"><input type="date" id="datePick" value="${state.date}" onchange="state.date=this.value;save()" style="width:auto"><button class="btn3" onclick="doUndo()">↩ Undo</button><button class="btn3" onclick="doRedo()">↪ Redo</button><button class="btn3" onclick="exportJSON()">⬇ Export / Backup</button></div></div>
+ <div class="card mt" style="border-left:6px solid #0b2a5b"><h3>💰 Mere Paas Total Kitne Paise Hain? — Sab Wallets Mila Ke</h3><h2 style="font-size:30px">${fmt(totalMoney())}</h2><p style="font-size:13px;color:#64748b">Cash + Bank + JazzCash + EasyPaisa + Other — sab ka total. Opening + Received - Expenses = har wallet ka balance.</p><div class="grid mt">${state.paymentMethods.map(function(m){return `<div class="card"><small>${m} Balance</small><h2>${fmt(walletBal(m))}</h2><p style="font-size:12px;color:#64748b">Opening ${fmt((state.walletOpening&&state.walletOpening[m])||0)}</p></div>`}).join('')}</div><div class="flex mt"><button class="btn2" onclick="go('Opening')">Wallet Opening Badlo</button><button class="btn3" onclick="go('Udhaar')">Udhaar Dekho</button></div></div><div class="card mt"><h3>👥 Udhaar — Logon Ka Hisaab</h3><p>Mujhe Logon Se Lena Hai (Dena): <b class="green">${fmt(udhaarDena())}</b> &nbsp;|&nbsp; Mujhe Logon Ko Dena Hai (Lena): <b class="red">${fmt(udhaarLena())}</b></p><p style="font-size:12px;color:#64748b">Dena = maine kisi ko diye, wapas milenge. Lena = kisi ke paise mere paas hain / mujhe dene hain.</p></div><div class="grid mt"><div class="card"><small>Today's Opening Cash</small><h2>${fmt(state.opening)}</h2></div><div class="card"><small>Cash Received</small><h2 class="green">${fmt(cashRec())}</h2></div><div class="card"><small>Cash Expenses</small><h2 class="red">${fmt(cashExp())}</h2></div><div class="card"><small>Total Transactions</small><h2>${todayExpenses().length+todayReceipts().length}</h2></div></div>
+ <div class="card mt recon ${d<0?'short':''}"><h3>Live Cash Reconciliation</h3><p>Opening ${fmt(state.opening)} + Received ${fmt(cashRec())} - Expenses ${fmt(cashExp())} = <b>Expected ${fmt(expected())}</b></p><p>Physical Cash (Denomination): <b>${fmt(actual())}</b></p><h2 class="${col}">${status} ${d!==0?fmt(Math.abs(d)):''}</h2><p>${d<0?'Shortage RED me show ho raha hai.':d>0?'Extra cash GREEN me hai.':'Sab barabar hai.'}</p><div class="flex"><button class="btn2" onclick="go('Counter')">Cash Count Karo</button><button class="btn3" onclick="go('Closing')">Daily Closing</button></div></div>
+ <div class="row mt"><div class="card"><h3>Quick Expense</h3><label>Item</label><input id="qItem" placeholder="Kya khareeda?"><label>Amount</label><input id="qAmt" type="number" placeholder="0"><label>Category</label><select id="qCat">${state.cats.map(c=>`<option>${c}</option>`).join('')}</select><label>Payment</label><select id="qPay">${payOpts('Cash')}</select><button class="btn mt" onclick="quickExp()">+ Add Expense</button></div><div class="card"><h3>Quick Cash Received</h3><label>Received From</label><input id="qFrom" placeholder="Kis se mila?"><label>Amount</label><input id="qRAmt" type="number"><label>Description</label><input id="qDesc" placeholder="Description"><button class="btn mt" onclick="quickRec()">+ Add Receipt</button><p style="font-si
