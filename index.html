@@ -53,6 +53,8 @@ if(!state.walletOpening) state.walletOpening={Cash:state.opening||0,Bank:0,Other
 function payOpts(sel){return (state.paymentMethods||['Cash']).map(function(m){return '<option '+(sel===m?'selected':'')+'>'+m+'</option>'}).join('')}
 function addPay(){var v=document.getElementById('newPay').value.trim();if(!v)return alert('Method likho');if(state.paymentMethods.indexOf(v)!==-1)return alert('Pehle se hai');state.paymentMethods.push(v);save();alert('Added: '+v)}
 function delPay(i){if(state.paymentMethods[i]==='Cash')return alert('Cash delete nahi ho sakta');state.paymentMethods.splice(i,1);save()}
+function saveNoRender(){pushHist(); try{localStorage.setItem('dk_v1',JSON.stringify(state));}catch(e){}}
+function updateDenom(el,key,d){state[key][d]=+el.value||0; saveNoRender(); var b=el.parentElement.querySelector('b'); if(b) b.textContent=fmt(d*(+el.value||0));}
 function save(){pushHist(); localStorage.setItem('dk_v1',JSON.stringify(state));render();}
 function walletBal(m){var op=(state.walletOpening&&state.walletOpening[m])||0;var rec=state.receipts.filter(function(e){return e.method===m}).reduce(function(a,e){return a+ +e.amount},0);var exp=state.expenses.filter(function(e){return e.method===m}).reduce(function(a,e){return a+ +e.amount},0);return op+rec-exp}
 function totalMoney(){return (state.paymentMethods||['Cash']).reduce(function(a,m){return a+walletBal(m)},0)}
@@ -75,6 +77,7 @@ let cur='Dashboard';
 function navRender(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${t===cur?'active':''}" onclick="go('${t}')">${t}</button>`).join('')}
 function go(t){cur=t;navRender();TABS.forEach(x=>document.getElementById('p-'+x).classList.toggle('hidden',x!==t));render();}
 function render(){
+ var _ae=document.activeElement; var _aeId=_ae?_ae.id:null; var _aeSel=null; try{_aeSel=_ae?[_ae.selectionStart,_ae.selectionEnd]:null;}catch(e){}
  document.getElementById('todayLbl').textContent=state.date+' • '+ (state.closed?'🔒 Finalized':'🟢 Open');
  document.getElementById('net').textContent=navigator.onLine?'🟢 Online • Synced':'🟠 Offline • Saved Locally';
  let d=diff(), status=d===0?'CASH BALANCED':d<0?'CASH SHORTAGE':'EXTRA CASH', col=d===0?'green':d<0?'red':'green';
@@ -91,7 +94,7 @@ function render(){
  // Received
  document.getElementById('p-Received').innerHTML=`<h2>Cash Received</h2><div class="card"><div class="row"><div><label>Received From</label><input id="rFrom"></div><div><label>Description</label><input id="rDesc"></div><div><label>Amount</label><input id="rAmt" type="number"></div><div><label>Payment</label><select id="rPay">${payOpts('Cash')}</select></div></div><button class="btn mt" onclick="addReceipt()">+ Add Receipt</button></div><div class="card mt" id="rList"></div>`;
  // Counter
- let denomHTML=(obj,key)=>DENOMS.map(d=>`<div class="denom"><b>Rs. ${d}</b><input type="number" value="${obj[d]||''}" placeholder="0" oninput="state.${key}[${d}]=+this.value||0;save()"><b>${fmt(d*(+obj[d]||0))}</b></div>`).join('');
+ let denomHTML=(obj,key)=>DENOMS.map(d=>`<div class="denom"><b>Rs. ${d}</b><input type="number" id="denom_${key}_${d}" value="${obj[d]||''}" placeholder="0" oninput="updateDenom(this,'${key}',${d})"><b>${fmt(d*(+obj[d]||0))}</b></div>`).join('');
  document.getElementById('p-Counter').innerHTML=`<h2>Cash Counter — Denomination</h2><div class="row"><div class="card"><h3>Opening Count — Total ${fmt(denomTotal(state.denomOpening))}</h3>${denomHTML(state.denomOpening,'denomOpening')}<button class="btn3 mt" onclick="state.denomOpening={};save()">Clear Opening</button></div><div class="card"><h3>Closing / Physical Count — Total ${fmt(actual())}</h3>${denomHTML(state.denomClosing,'denomClosing')}<button class="btn3 mt" onclick="state.denomClosing={};save()">Clear Closing</button><p>Formula: Note Total = Value × Quantity</p></div></div>`;
  // Closing
  document.getElementById('p-Closing').innerHTML=`<h2>Daily Closing</h2><div class="card"><p>Opening: <b>${fmt(state.opening)}</b> | Received: <b>${fmt(cashRec())}</b> | Expenses: <b>${fmt(cashExp())}</b></p><p>Expected: <b>${fmt(expected())}</b> | Physical: <b>${fmt(actual())}</b></p><h2 class="${col}">${status} ${d!==0?fmt(Math.abs(d)):''}</h2><label>Shortage / Extra Explanation</label><textarea id="closeNote">${state.closingNote||''}</textarea><button class="btn mt" onclick="closeDay()">✅ Confirm Daily Closing</button>${state.closed?'<p>🔒 Day Finalized — Next day opening = '+fmt(actual())+'</p><button class="btn3" onclick="nextDay()">➡ Next Day Start (Opening = Closing)</button>':''}</div>`;
@@ -108,6 +111,8 @@ document.getElementById('p-Categories').innerHTML=`<h2>Categories & Payment Meth
  // Settings
  document.getElementById('p-Settings').innerHTML=`<h2>Settings</h2><div class="card"><label>App Name</label><input value="${state.settings.appName}" onchange="state.settings.appName=this.value;save()"><p>Currency: PKR • Symbol: Rs. • Date: DD-MM-YYYY • Time: 12/24</p><div class="flex"><button class="btn2" onclick="exportJSON()">Backup Data</button><button class="btn3" onclick="document.getElementById('restoreFile').click()">Restore Data</button><input type="file" id="restoreFile" class="hidden" onchange="restore(this)"></div><button class="btn3 mt" onclick="if(confirm('Sab data clear?')){localStorage.removeItem('dk_v1');location.reload()}">Reset / Logout</button><p style="font-size:12px;color:#64748b">Offline-first: Data localStorage me save hota hai. Firebase ke liye apni config alag se add karni hogi — is single file me cloud sync pretend nahi kiya gaya.</p></div>`;
  renderList();
+ try{if(_aeId){var _el=document.getElementById(_aeId); if(_el){_el.focus(); if(_aeSel&&_el.setSelectionRange){try{_el.setSelectionRange(_aeSel[0],_aeSel[1]);}catch(e){}}}}}catch(e){}
+
 }
 function renderList(){
  let q=((document.getElementById('eSearch') ? document.getElementById('eSearch').value : '')||'').toLowerCase();
