@@ -82,7 +82,7 @@ function getGlobal(){try{return JSON.parse(localStorage.getItem('dk_global')||'n
 function saveGlobal(g){localStorage.setItem('dk_global',JSON.stringify(g)); applyTheme()}
 function applyTheme(){var g=getGlobal(); var h=document.querySelector('header'); if(h) h.style.background=g.theme||'#0b2a5b'; var btns=document.querySelectorAll('.btn'); btns.forEach(function(b){b.style.background=g.theme||'#0b2a5b'});}
 
-function isAdminUrl(){try{var h=location.hash||''; var s=location.search||''; var pa=location.pathname||''; return h.indexOf('admin')>-1 || s.indexOf('admin')>-1 || pa.replace(/\/$/,'').endsWith('/admin');}catch(e){return false;}}
+function isAdminUrl(){try{var h=location.hash||''; var s=location.search||''; var pa=location.pathname||''; return h.indexOf('admin')>-1 || s.indexOf('admin')>-1 || pa.indexOf('/admin')>-1;}catch(e){return false;}}
 function doAdminLogin(){var name=document.getElementById('adminUser').value.trim(); var pw=document.getElementById('adminPass').value; if(!name||!pw) return alert('Admin Username aur Password likho'); var u=getUsers(); if(!u[name]||u[name].role!=='admin') return alert('Ye admin account nahi hai'); if(u[name].pass!==pw) return alert('Password ghalat hai'); currentUser=name; localStorage.setItem('dk_session',name); hideLogin(); hideAdminLogin(); navRender(); render(); applyTheme(); alert('Welcome Admin');}
 function hideAdminLogin(){var el=document.getElementById('adminOverlay'); if(el) el.style.display='none';}
 function showAdminLogin(){var el=document.getElementById('adminOverlay'); if(el) el.style.display='flex'; var l=document.getElementById('loginOverlay'); if(l) l.style.display='none';}
